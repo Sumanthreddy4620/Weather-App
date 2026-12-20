@@ -118,6 +118,10 @@ tbody tr + tr { border-top: 1px solid var(--line); }
 .date-form label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 600; min-width: 0; }
 .section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.7rem; margin-bottom: 0.65rem; }
 .section-heading h2, .section-heading h3 { margin: 0; }
+.weather-heading { margin-bottom: 1.1rem; }
+.weather-heading h1 { margin: 0; }
+.unit-picker { display: flex; gap: 0.35rem; }
+.unit-picker button { min-width: 2.75rem; padding-inline: 0.65rem; }
 .records { min-width: 31rem; }
 .records th:first-child { overflow-wrap: anywhere; }
 .row-actions { display: flex; flex-wrap: wrap; gap: 0.35rem; }

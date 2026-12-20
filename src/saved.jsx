@@ -9,19 +9,19 @@ function DateFields({ start, end }) {
   </>
 }
 
-function DailyTemperatures({ record }) {
+function DailyTemperatures({ record, unit }) {
   return <div className="table-scroll" tabIndex="0" role="region" aria-label="Saved daily temperatures">
     <table>
-      <caption>Daily temperatures for {record.name} (°C)</caption>
+      <caption>Daily temperatures for {record.name} (°{unit})</caption>
       <thead><tr><th scope="col">Date</th><th scope="col">Low</th><th scope="col">High</th></tr></thead>
       <tbody>{record.days.map(day => <tr key={day.date}>
-        <th scope="row">{formatDate(day.date)}</th><td>{degrees(day.low)}</td><td>{degrees(day.high)}</td>
+        <th scope="row">{formatDate(day.date)}</th><td>{degrees(day.low, unit)}</td><td>{degrees(day.high, unit)}</td>
       </tr>)}</tbody>
     </table>
   </div>
 }
 
-export function SavedRequests({ location, forecastStart }) {
+export function SavedRequests({ location, forecastStart, unit }) {
   const [rows, setRows] = useState(null)
   const [record, setRecord] = useState(null)
   const [editing, setEditing] = useState(false)
@@ -132,7 +132,7 @@ export function SavedRequests({ location, forecastStart }) {
         </> : <>
           <div className="section-heading"><h3>{record.name}</h3><button onClick={() => setRecord(null)}>Close details</button></div>
           <p className="section-note">Snapshot saved {new Date(record.fetchedAt).toLocaleString()}.</p>
-          <DailyTemperatures record={record} />
+          <DailyTemperatures record={record} unit={unit} />
         </>}
       </div>}
     </section>

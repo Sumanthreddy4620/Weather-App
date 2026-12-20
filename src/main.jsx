@@ -9,6 +9,7 @@ const newYork = { name: "New York, United States", latitude: 40.7128, longitude:
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [unit, setUnit] = useState("C")
   const menuButton = useRef(null)
   const [query, setQuery] = useState("")
   const [matches, setMatches] = useState([])
@@ -90,7 +91,15 @@ function App() {
     </header>
     <main className="shell">
       <section id="weather" aria-labelledby="weather-title">
-        <h1 id="weather-title">Weather by location</h1>
+        <div className="section-heading weather-heading">
+          <h1 id="weather-title">Weather by location</h1>
+          <div className="unit-picker" role="group" aria-label="Temperature unit">
+            {[["C", "Celsius"], ["F", "Fahrenheit"]].map(([value, label]) =>
+              <button key={value} type="button" className={unit === value ? "primary" : undefined}
+                aria-label={label} aria-pressed={unit === value} onClick={() => setUnit(value)}>°{value}</button>
+            )}
+          </div>
+        </div>
         <form className="search-bar" onSubmit={search}>
           <label className="sr-only" htmlFor="location">City, postal code, or coordinates</label>
           <input id="location" value={query} onChange={event => setQuery(event.target.value)} maxLength="100"
@@ -105,10 +114,10 @@ function App() {
             <button type="button" onClick={() => lookup(() => showWeather(place))}>{place.name}</button>
           </li>)}</ul>
         </div>}
-        {report && <Weather location={location} report={report} />}
+        {report && <Weather location={location} report={report} unit={unit} />}
         {!report && !busy && <p className="panel empty-weather">Search for a location to see current conditions and its five-day forecast.</p>}
       </section>
-      <SavedRequests location={location} forecastStart={report?.days[0].date} />
+      <SavedRequests location={location} forecastStart={report?.days[0].date} unit={unit} />
     </main>
     <footer className="shell site-footer">
       <p>

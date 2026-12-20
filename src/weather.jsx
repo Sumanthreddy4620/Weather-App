@@ -2,7 +2,11 @@ import React from "react"
 
 const calendar = new Intl.DateTimeFormat("en", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })
 export const formatDate = date => calendar.format(new Date(date + "T12:00:00Z"))
-export const degrees = temperature => temperature == null ? "—" : Math.round(temperature) + "°"
+export function degrees(celsius, unit) {
+  if (celsius == null) return "—"
+  const temperature = unit === "F" ? celsius * 9 / 5 + 32 : celsius
+  return Math.round(temperature) + "°"
+}
 const codes = [
   [[0], "Clear", "☀"], [[1, 2], "Partly cloudy", "🌤"], [[3], "Overcast", "☁"],
   [[45, 48], "Fog", "🌫"], [[51, 53, 55, 56, 57], "Drizzle", "🌦"],
@@ -15,7 +19,7 @@ function condition(code, daytime = true) {
   return entry ? entry.slice(1) : ["Unavailable", "—"]
 }
 
-export function Weather({ location, report }) {
+export function Weather({ location, report, unit }) {
   const { current, days, timezone } = report
   const [label, icon] = condition(current.weather_code, current.is_day !== 0)
   const map = "https://www.google.com/maps/search/?api=1&query=" +
@@ -25,12 +29,12 @@ export function Weather({ location, report }) {
       <h2 id="current-title">{location.name}</h2>
       <p className="observed">Current conditions · {current.time?.slice(11)} local</p>
       <div className="temperature">
-        <span>{degrees(current.temperature_2m)}<small>C</small></span>
+        <span>{degrees(current.temperature_2m, unit)}<small>{unit}</small></span>
         <span className="weather-icon" aria-hidden="true">{icon}</span>
       </div>
       <p className="condition">{label}</p>
       <dl className="metrics">
-        <div><dt>Feels like</dt><dd>{degrees(current.apparent_temperature)}</dd></div>
+        <div><dt>Feels like</dt><dd>{degrees(current.apparent_temperature, unit)}</dd></div>
         <div><dt>Humidity</dt><dd>{current.relative_humidity_2m ?? "—"}%</dd></div>
         <div><dt>Wind</dt><dd>{current.wind_speed_10m ?? "—"} km/h</dd></div>
       </dl>
@@ -46,12 +50,12 @@ export function Weather({ location, report }) {
             return <tr key={day.date}>
               <th scope="row">{formatDate(day.date)}</th>
               <td><span className="day-icon" aria-hidden="true">{symbol}</span>{text}</td>
-              <td>{degrees(day.high)}</td><td>{degrees(day.low)}</td><td>{day.rain == null ? "—" : day.rain + "%"}</td>
+              <td>{degrees(day.high, unit)}</td><td>{degrees(day.low, unit)}</td><td>{day.rain == null ? "—" : day.rain + "%"}</td>
             </tr>
           })}</tbody>
         </table>
       </div>
-      <p className="table-note">Temperatures in °C · {timezone?.replaceAll("_", " ")} · <a href="https://open-meteo.com/">Open-Meteo</a></p>
+      <p className="table-note">Temperatures in °{unit} · {timezone?.replaceAll("_", " ")} · <a href="https://open-meteo.com/">Open-Meteo</a></p>
     </section>
   </div>
 }
